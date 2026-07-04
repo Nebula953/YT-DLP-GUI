@@ -1,98 +1,301 @@
 # yt-dlp GUI Download Manager
 
-A modern, fast, and feature-rich desktop graphical interface for `yt-dlp` built with Python 3 and `CustomTkinter`. It allows downloading multiple video and audio streams simultaneously with live progress tracking, queue management, and advanced post-processing options.
+<p align="center">
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-success)
+![License](https://img.shields.io/badge/License-MIT-green)
+![yt-dlp](https://img.shields.io/badge/Powered%20by-yt--dlp-red)
+
+</p>
+
+A modern, fast, and feature-rich desktop GUI for **yt-dlp**, built with **Python** and **CustomTkinter**.
+
+The application provides an intuitive graphical interface for downloading videos, playlists, channels, and audio from **1000+ supported websites** with live progress tracking, download speed, ETA, queue management, and advanced post-processing.
 
 ---
 
-## 🚀 GUI vs. CLI Comparison
+# ✨ Features
 
-While the original `yt-dlp` is a highly powerful command-line tool, it has a steep learning curve due to dozens of flags. Below is a comparison of how this GUI client optimizes the experience:
+* 🌙 Modern Dark Mode Interface built with CustomTkinter
+* ⚡ Multi-threaded downloads (UI never freezes)
+* 📥 Batch download queue with multiple URLs
+* 📊 Live progress bars, download speed & ETA
+* 🎥 Video quality selection
 
-| Feature | Original `yt-dlp` (CLI) | yt-dlp GUI Download Manager |
-| :--- | :--- | :--- |
-| **User Interface** | Terminal-only commands and console logs | Clean, responsive dark-mode GUI widgets |
-| **Command Memorization**| Required (e.g. `yt-dlp -x --audio-format mp3 -o ...`)| Zero. Configured via simple segmented buttons and dropdown menus |
-| **Batch Downloading** | Scripting/text list files required (`-a` flag) | Paste multiple URLs directly into the UI text box |
-| **Active Queue Tracking**| Prints scrolling terminal output | Scrollable list showing title, size, status, and progress % for each URL |
-| **Progress Metrics** | Console progress bar updates line-by-line | Large visual progress bar, real-time Speed, and ETA gauges |
-| **Output Directories** | Manual path typing or template strings | Native folder dialogue browser (`Browse` button) |
-| **Post-Processing Checks**| Manual flag checking for metadata and covers | Direct checkboxes for embedding metadata, cover art, and subtitles |
-| **Runtime Resilience** | Aborts playlist download on bad links unless specified| Scans finished items, alerts on failure, and offers a **one-click Retry** for failed URLs |
-| **System Prerequisites** | Fails during download if `ffmpeg` is missing | Checks for `ffmpeg` at startup, showing popup errors and disabling downloads |
+  * Best Available
+  * 2K
+  * 1080p
+  * 720p
+  * 480p
+* 🎵 Audio extraction
 
----
+  * MP3
+  * M4A
+  * WAV
+  * FLAC
+* 📦 Output container selection
 
-## ✨ Features
-
-*   **Multi-Threaded Execution**: All downloads run on a background worker thread. The UI remains fully responsive (never freezes or stutters).
-*   **Failed Tasks Verification**: Scans the download queue upon completion. If any tasks fail, it prompts you to **retry failed tasks with a single click**.
-*   **Automatic Temp-file Cleanups**: Embedded thumbnails (`.webp` / `.jpg` images) are automatically deleted from your output directory once successfully written to the media container.
-*   **Video & Audio Modes**:
-    *   **Video Mode**: Adjust quality presets (Max, 2K, 1080p, 720p, etc.) and merge container format (`mp4`, `mkv`, `webm`).
-    *   **Audio Mode**: Extract high-quality audio files using codecs like `mp3`, `m4a`, `wav`, or `flac`.
-*   **Checklist Flags**: Embed metadata tags, download/embed subtitles, and skip broken links in batches.
-*   **Console logs terminal**: View real-time logs from the `yt-dlp` engine. Supports clearing and exporting logs to text files.
-*   **Startup Verification**: Scans the environment at launch to alert you if prerequisites are missing.
-
----
-
-## 🛠️ Prerequisites
-
-1.  **Python 3.7+** is required.
-2.  **FFmpeg** must be installed on your system. It is required for merging high-quality streams and converting file codecs.
-    *   **Ubuntu/Debian**: `sudo apt install ffmpeg`
-    *   **macOS**: `brew install ffmpeg`
-    *   **Windows**: Download from [FFmpeg Official site](https://ffmpeg.org/download.html) and add its `/bin` directory to your system Environment `PATH`.
+  * MP4
+  * MKV
+  * WEBM
+* 📝 Real-time download logs
+* 🔁 Retry failed downloads
+* 🖼 Embed thumbnails as cover art
+* 🏷 Embed metadata
+* 💬 Download & embed subtitles
+* 📁 Browse output folder
+* 🧹 Automatic temporary file cleanup
+* ❌ Safe download cancellation
+* 🚀 Responsive and lightweight interface
 
 ---
 
-## 📦 Installation & Setup
+# 🚀 GUI vs CLI
 
-1.  **Clone this repository**:
-    ```bash
-    git clone https://github.com/your-username/yt-dlp-gui.git
-    cd yt-dlp-gui
-    ```
-
-2.  **Set up a virtual environment (Recommended)**:
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate  # On Windows: venv\Scripts\activate
-    ```
-
-3.  **Install dependencies**:
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4.  **Run the application**:
-    ```bash
-    python3 main.py
-    ```
+| Feature                | yt-dlp CLI          | yt-dlp GUI    |
+| ---------------------- | ------------------- | ------------- |
+| Graphical Interface    | ❌                   | ✅             |
+| Batch Downloads        | ⚠️ Command required | ✅             |
+| Progress Bar           | Terminal            | Beautiful GUI |
+| Download Queue         | Manual              | Built-in      |
+| Speed & ETA            | Terminal            | Live UI       |
+| Folder Browser         | ❌                   | ✅             |
+| Retry Failed Downloads | Manual              | ✅             |
+| Metadata Options       | Command Flags       | Checkboxes    |
+| Responsive UI          | N/A                 | ✅             |
 
 ---
 
-## 📂 Project Structure
+# 💻 Supported Platforms
 
-The project has been refactored into a highly structured, modular package layout:
+* ✅ Windows 10 / 11
+* ✅ Ubuntu
+* ✅ Debian
+* ✅ Linux Mint
+* ✅ Fedora
+* ✅ Arch Linux
+* ✅ EndeavourOS
+* ✅ Manjaro
+* ✅ openSUSE
+* ✅ macOS (Intel & Apple Silicon)
 
-```text
-yt-dlp-gui/
-├── main.py                 # Lightweight application entrypoint
-├── requirements.txt        # PIP dependencies file
-├── .gitignore              # Files to ignore in git version control
-└── ytdlp_gui/              # Main application source package
-    ├── __init__.py         # Package level initialization
-    ├── config.py           # Window dimensions, color codes, presets & directories
-    ├── utils.py            # System checks (ffmpeg / yt-dlp scanner)
-    ├── downloader.py       # Background worker thread & options builders
-    └── ui.py               # CustomTkinter interface frames, widgets & poller
+---
+
+# 📦 Prerequisites
+
+Before running the application, install:
+
+* Python 3.10+
+* yt-dlp
+* FFmpeg
+* Git (optional)
+
+---
+
+# Install yt-dlp
+
+## Ubuntu / Debian / Linux Mint
+
+```bash
+sudo apt update
+sudo apt install yt-dlp
+```
+
+## Fedora
+
+```bash
+sudo dnf install yt-dlp
+```
+
+## Arch Linux / EndeavourOS / Manjaro
+
+```bash
+sudo pacman -S yt-dlp
+```
+
+## openSUSE
+
+```bash
+sudo zypper install yt-dlp
+```
+
+## Alpine Linux
+
+```bash
+sudo apk add yt-dlp
+```
+
+## Any Distribution (pip)
+
+```bash
+pip install -U yt-dlp
 ```
 
 ---
 
-## 🔧 How It Works Under The Hood
+# Install FFmpeg
 
-*   **Thread Safety**: Tkinter is not thread-safe. To prevent crashes, `ytdlp_gui/downloader.py` runs `yt-dlp` inside a background thread and sends updates (speed, progress, logger texts) via a `queue.Queue`.
-*   **Asynchronous Poller**: The main GUI class (`YTDLPApp` in `ytdlp_gui/ui.py`) registers a polling hook using `self.after(100, self.poll_queue)` which processes messages from the queue every 100 milliseconds.
-*   **Asynchronous Aborts**: When the **Cancel / Stop** button is clicked, it toggles a `cancel_requested` flag. The progress hooks inside `downloader.py` check this flag before downloading each chunk and throw a `DownloadCancelled` exception to cleanly abort the download and unlock the GUI.
+## Ubuntu / Debian / Linux Mint
+
+```bash
+sudo apt install ffmpeg
+```
+
+## Fedora
+
+```bash
+sudo dnf install ffmpeg
+```
+
+> Fedora users may need to enable the RPM Fusion repositories before installing FFmpeg.
+
+## Arch Linux / EndeavourOS / Manjaro
+
+```bash
+sudo pacman -S ffmpeg
+```
+
+## openSUSE
+
+```bash
+sudo zypper install ffmpeg
+```
+
+## Alpine Linux
+
+```bash
+sudo apk add ffmpeg
+```
+
+## Windows
+
+Download FFmpeg from the official website and add the `bin` folder to your system PATH.
+
+---
+
+# Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Nebula953/YT-DLP-GUI.git
+cd YT-DLP-GUI
+```
+
+Create a virtual environment:
+
+```bash
+python3 -m venv venv
+```
+
+Activate it:
+
+### Linux/macOS
+
+```bash
+source venv/bin/activate
+```
+
+### Windows
+
+```powershell
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the application:
+
+```bash
+python main.py
+```
+
+or
+
+```bash
+./venv/bin/python main.py
+```
+
+---
+
+# 📂 Project Structure
+
+```text
+YT-DLP-GUI/
+├── main.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── assets/
+├── screenshots/
+└── ytdlp_gui/
+    ├── __init__.py
+    ├── config.py
+    ├── downloader.py
+    ├── ui.py
+    └── utils.py
+```
+
+---
+
+# ⚙️ How It Works
+
+1. Paste one or more URLs.
+2. Select Video or Audio mode.
+3. Choose quality and output format.
+4. Configure metadata and subtitle options.
+5. Click **Start Download**.
+6. Downloads run in background worker threads.
+7. The GUI updates progress bars, ETA, speed, and logs in real time.
+8. Clicking **Stop** safely cancels downloads using yt-dlp progress hooks.
+
+---
+
+# 🌐 Supported Websites
+
+Since this application uses **yt-dlp**, it supports downloading from **1000+ websites**, including:
+
+* YouTube
+* Vimeo
+* Dailymotion
+* Twitch
+* Facebook
+* Instagram
+* X (Twitter)
+* TikTok
+* Reddit
+* SoundCloud
+* Bilibili
+* And many more...
+
+For the complete list, visit the official yt-dlp Supported Sites page.
+
+---
+
+# 🛠 Tech Stack
+
+* Python
+* CustomTkinter
+* yt-dlp
+* FFmpeg
+* Threading
+* Queue
+
+---
+
+# 🤝 Contributing
+
+Contributions, bug reports, and feature requests are welcome.
+
+Feel free to fork the repository, open an issue, or submit a pull request.
+
+---
+
+# ⭐ Support
+
+If you find this project useful, please consider giving it a ⭐ on GitHub. It helps others discover the project and supports future development.

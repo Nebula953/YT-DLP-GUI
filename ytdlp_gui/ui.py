@@ -13,7 +13,8 @@ import customtkinter as ctk
 from .config import (
     APP_TITLE, WINDOW_GEOMETRY, MIN_WINDOW_SIZE,
     COLOR_PENDING, COLOR_DOWNLOADING, COLOR_COMPLETED, COLOR_FAILED, COLOR_CANCELLED,
-    QUALITY_CHOICES, VIDEO_CONTAINERS, AUDIO_FORMATS, get_default_download_dir
+    QUALITY_CHOICES, VIDEO_CONTAINERS, AUDIO_FORMATS, get_default_download_dir,
+    SPEED_LIMIT_CHOICES, VIDEO_CODECS, AUDIO_CODECS
 )
 from .utils import check_dependencies
 from .downloader import QueueItem, DownloadSettings, run_download_worker
@@ -109,7 +110,7 @@ class YTDLPApp(ctk.CTk):
 
         self.mode_var = ctk.StringVar(value="Video + Audio")
         self.mode_selector = ctk.CTkSegmentedButton(
-            self.settings_frame, values=["Video + Audio", "Audio Only"],
+            self.settings_frame, values=["Video + Audio", "Video Only", "Audio Only"],
             variable=self.mode_var, command=self.on_mode_change, height=36
         )
         self.mode_selector.grid(row=5, column=0, padx=5, pady=5, sticky="ew")
@@ -202,7 +203,90 @@ class YTDLPApp(ctk.CTk):
         )
         self.chk_ignore_errors.grid(row=18, column=0, padx=8, pady=5, sticky="w")
 
-        ctk.CTkLabel(self.settings_frame, text="").grid(row=19, column=0, pady=10)
+        self.add_separator(self.settings_frame, 19)
+
+        # 5. Advanced Settings Block
+        advanced_label = ctk.CTkLabel(
+            self.settings_frame, text="Advanced Settings:", 
+            font=ctk.CTkFont(size=14, weight="bold")
+        )
+        advanced_label.grid(row=20, column=0, padx=5, pady=(5, 5), sticky="w")
+
+        advanced_group = ctk.CTkFrame(self.settings_frame, fg_color="transparent")
+        advanced_group.grid(row=21, column=0, padx=5, pady=5, sticky="ew")
+        advanced_group.grid_columnconfigure(0, weight=1)
+
+        # Speed Limit Widget
+        speed_label = ctk.CTkLabel(
+            advanced_group, text="Max Download Speed:", 
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        speed_label.grid(row=0, column=0, padx=0, pady=(5, 2), sticky="w")
+
+        self.speed_limit_var = ctk.StringVar(value="Unlimited")
+        self.speed_limit_menu = ctk.CTkOptionMenu(
+            advanced_group, values=list(SPEED_LIMIT_CHOICES.keys()),
+            variable=self.speed_limit_var, height=32
+        )
+        self.speed_limit_menu.grid(row=1, column=0, padx=0, pady=2, sticky="ew")
+
+        # Cookies Widget
+        cookies_label = ctk.CTkLabel(
+            advanced_group, text="Extract Cookies From:", 
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        cookies_label.grid(row=2, column=0, padx=0, pady=(8, 2), sticky="w")
+
+        self.cookies_browser_var = ctk.StringVar(value="None")
+        self.cookies_menu = ctk.CTkOptionMenu(
+            advanced_group, values=["None", "Chrome", "Firefox", "Edge", "Safari", "Brave", "Opera"],
+            variable=self.cookies_browser_var, height=32
+        )
+        self.cookies_menu.grid(row=3, column=0, padx=0, pady=2, sticky="ew")
+
+        # Proxy Widget
+        proxy_label = ctk.CTkLabel(
+            advanced_group, text="Proxy (http/socks5 URL):", 
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        proxy_label.grid(row=4, column=0, padx=0, pady=(8, 2), sticky="w")
+
+        self.proxy_var = ctk.StringVar(value="")
+        self.proxy_entry = ctk.CTkEntry(
+            advanced_group, textvariable=self.proxy_var, 
+            placeholder_text="e.g. socks5://127.0.0.1:1080", height=32
+        )
+        self.proxy_entry.grid(row=5, column=0, padx=0, pady=2, sticky="ew")
+
+        # Video Codec Constraint Widget
+        vcodec_label = ctk.CTkLabel(
+            advanced_group, text="Video Codec Constraint:", 
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        vcodec_label.grid(row=6, column=0, padx=0, pady=(8, 2), sticky="w")
+
+        self.video_codec_var = ctk.StringVar(value="Any (Default)")
+        self.video_codec_menu = ctk.CTkOptionMenu(
+            advanced_group, values=VIDEO_CODECS,
+            variable=self.video_codec_var, height=32
+        )
+        self.video_codec_menu.grid(row=7, column=0, padx=0, pady=2, sticky="ew")
+
+        # Audio Codec Constraint Widget
+        acodec_label = ctk.CTkLabel(
+            advanced_group, text="Audio Codec Constraint:", 
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        acodec_label.grid(row=8, column=0, padx=0, pady=(8, 2), sticky="w")
+
+        self.audio_codec_var = ctk.StringVar(value="Any (Default)")
+        self.audio_codec_menu = ctk.CTkOptionMenu(
+            advanced_group, values=AUDIO_CODECS,
+            variable=self.audio_codec_var, height=32
+        )
+        self.audio_codec_menu.grid(row=9, column=0, padx=0, pady=2, sticky="ew")
+
+        ctk.CTkLabel(self.settings_frame, text="").grid(row=22, column=0, pady=10)
 
         # ------------------ RIGHT CONTENT PANEL ------------------
         self.right_panel = ctk.CTkFrame(self, corner_radius=15)
@@ -359,11 +443,22 @@ class YTDLPApp(ctk.CTk):
             self.format_menu.configure(values=VIDEO_CONTAINERS)
             self.format_var.set("mp4")
             self.quality_menu.configure(state="normal")
+            self.video_codec_menu.configure(state="normal")
+            self.audio_codec_menu.configure(state="normal")
+        elif selected_mode == "Video Only":
+            self.format_label.configure(text="Video Container / Format:")
+            self.format_menu.configure(values=VIDEO_CONTAINERS)
+            self.format_var.set("mp4")
+            self.quality_menu.configure(state="normal")
+            self.video_codec_menu.configure(state="normal")
+            self.audio_codec_menu.configure(state="disabled")
         else:
             self.format_label.configure(text="Audio Output Format:")
             self.format_menu.configure(values=AUDIO_FORMATS)
             self.format_var.set("mp3")
             self.quality_menu.configure(state="disabled")
+            self.video_codec_menu.configure(state="disabled")
+            self.audio_codec_menu.configure(state="normal")
 
     def browse_output_dir(self):
         folder = filedialog.askdirectory(initialdir=self.path_var.get())
@@ -491,7 +586,12 @@ class YTDLPApp(ctk.CTk):
             embed_metadata=self.embed_metadata_var.get(),
             embed_thumbnail=self.embed_thumbnail_var.get(),
             subtitles=self.subtitles_var.get(),
-            ignore_errors=self.ignore_errors_var.get()
+            ignore_errors=self.ignore_errors_var.get(),
+            speed_limit=self.speed_limit_var.get(),
+            cookies_browser=self.cookies_browser_var.get(),
+            proxy=self.proxy_var.get(),
+            video_codec=self.video_codec_var.get(),
+            audio_codec=self.audio_codec_var.get()
         )
 
         self.write_log("[App] Starting download thread...")
@@ -526,6 +626,18 @@ class YTDLPApp(ctk.CTk):
         self.chk_thumbnail.configure(state="normal" if state == "normal" else "disabled")
         self.chk_subtitles.configure(state="normal" if state == "normal" else "disabled")
         self.chk_ignore_errors.configure(state="normal" if state == "normal" else "disabled")
+        
+        self.speed_limit_menu.configure(state="normal" if state == "normal" else "disabled")
+        self.cookies_menu.configure(state="normal" if state == "normal" else "disabled")
+        self.proxy_entry.configure(state="normal" if state == "normal" else "disabled")
+
+        if state == "normal":
+            mode = self.mode_var.get()
+            self.video_codec_menu.configure(state="normal" if mode != "Audio Only" else "disabled")
+            self.audio_codec_menu.configure(state="normal" if mode != "Video Only" else "disabled")
+        else:
+            self.video_codec_menu.configure(state="disabled")
+            self.audio_codec_menu.configure(state="disabled")
 
         if state == "disabled":
             self.start_btn.configure(state="disabled", text="DOWNLOADING...")

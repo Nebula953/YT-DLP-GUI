@@ -7,7 +7,8 @@ import os
 import queue
 import traceback
 import yt_dlp
-from .config import QUALITY_CHOICES
+from .config import QUALITY_CHOICES, QUALITY_CHOICES_VIDEO_ONLY, SPEED_LIMIT_CHOICES
+
 
 class DownloadCancelledException(Exception):
     """Custom exception thrown to signal cancellation from hooks."""
@@ -31,10 +32,42 @@ class QueueItem:
         self.size_label = None
 
 
+def compile_format_string(mode, quality, video_codec="Any (Default)", audio_codec="Any (Default)"):
+    # Base format strings based on mode and quality
+    if mode == "Video Only":
+        base_formats = QUALITY_CHOICES_VIDEO_ONLY.get(quality, "bestvideo/best").split("/")
+    elif mode == "Audio Only":
+        base_formats = ["bestaudio", "best"]
+    else: # "Video + Audio"
+        base_formats = QUALITY_CHOICES.get(quality, "bestvideo+bestaudio/best").split("/")
+
+    # Format constraints
+    v_constraint = f"[vcodec*={video_codec}]" if video_codec and video_codec != "Any (Default)" else ""
+    a_constraint = f"[acodec*={audio_codec}]" if audio_codec and audio_codec != "Any (Default)" else ""
+
+    compiled_parts = []
+    for part in base_formats:
+        if "+" in part:
+            subparts = part.split("+")
+            video_part = subparts[0] + v_constraint
+            audio_part = subparts[1] + a_constraint
+            compiled_parts.append(f"{video_part}+{audio_part}")
+        else:
+            if mode == "Video Only":
+                compiled_parts.append(part + v_constraint)
+            elif mode == "Audio Only":
+                compiled_parts.append(part + a_constraint)
+            else:
+                compiled_parts.append(part + v_constraint + a_constraint)
+
+    return "/".join(compiled_parts)
+
+
 class DownloadSettings:
     """Value object containing configuration options selected in the GUI."""
-    def __init__(self, mode, quality, fmt, output_dir, embed_metadata, embed_thumbnail, subtitles, ignore_errors):
-        self.mode = mode                     # "Video + Audio" vs "Audio Only"
+    def __init__(self, mode, quality, fmt, output_dir, embed_metadata, embed_thumbnail, subtitles, ignore_errors,
+                 speed_limit=None, cookies_browser=None, proxy=None, video_codec=None, audio_codec=None):
+        self.mode = mode                     # "Video + Audio", "Video Only", or "Audio Only"
         self.quality = quality               # Quality choice preset key
         self.fmt = fmt                       # Container format or codec
         self.output_dir = output_dir         # Directory to save files to
@@ -42,6 +75,11 @@ class DownloadSettings:
         self.embed_thumbnail = embed_thumbnail # Boolean
         self.subtitles = subtitles           # Boolean
         self.ignore_errors = ignore_errors   # Boolean
+        self.speed_limit = speed_limit       # String or None
+        self.cookies_browser = cookies_browser # String or None
+        self.proxy = proxy                   # String or None
+        self.video_codec = video_codec       # String or None
+        self.audio_codec = audio_codec       # String or None
 
 
 def run_download_worker(urls, settings, update_queue, control_state):
@@ -115,20 +153,49 @@ def build_ytdlp_options(settings, update_queue, control_state):
         'outtmpl': os.path.join(settings.output_dir, '%(title)s.%(ext)s'),
     }
 
-    # Format choices preset
-    format_string = QUALITY_CHOICES.get(settings.quality, "bestvideo+bestaudio/best")
+    # Format and container options configuration
+    video_codec = getattr(settings, 'video_codec', 'Any (Default)')
+    audio_codec = getattr(settings, 'audio_codec', 'Any (Default)')
 
     if settings.mode == "Video + Audio":
-        ydl_opts['format'] = format_string
-        ydl_opts['merge_output_format'] = settings.fmt
+        ydl_opts['format'] = compile_format_string(settings.mode, settings.quality, video_codec, audio_codec)
+        if settings.fmt and settings.fmt != "Native (Default)":
+            ydl_opts['merge_output_format'] = settings.fmt
+            if 'postprocessors' not in ydl_opts:
+                ydl_opts['postprocessors'] = []
+            ydl_opts['postprocessors'].append({
+                'key': 'FFmpegVideoRemuxer',
+                'preferedformat': settings.fmt,
+            })
+    elif settings.mode == "Video Only":
+        ydl_opts['format'] = compile_format_string(settings.mode, settings.quality, video_codec, audio_codec)
+        if settings.fmt and settings.fmt != "Native (Default)":
+            if 'postprocessors' not in ydl_opts:
+                ydl_opts['postprocessors'] = []
+            ydl_opts['postprocessors'].append({
+                'key': 'FFmpegVideoRemuxer',
+                'preferedformat': settings.fmt,
+            })
     else:
         # Audio Only extraction
-        ydl_opts['format'] = 'bestaudio/best'
+        ydl_opts['format'] = compile_format_string(settings.mode, settings.quality, video_codec, audio_codec)
         ydl_opts['postprocessors'] = [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': settings.fmt,
             'preferredquality': '192',
         }]
+
+    # Apply advanced settings configurations
+    if settings.speed_limit:
+        limit_bytes = SPEED_LIMIT_CHOICES.get(settings.speed_limit)
+        if limit_bytes is not None:
+            ydl_opts['ratelimit'] = limit_bytes
+
+    if settings.cookies_browser and settings.cookies_browser != "None":
+        ydl_opts['cookiesfrombrowser'] = (settings.cookies_browser.lower(),)
+
+    if settings.proxy and settings.proxy.strip():
+        ydl_opts['proxy'] = settings.proxy.strip()
 
     # Post processing options using direct native flags
     if settings.embed_metadata:

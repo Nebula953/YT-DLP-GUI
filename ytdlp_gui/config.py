@@ -26,8 +26,33 @@ QUALITY_CHOICES = {
 }
 
 # Supported containers and output format codecs
-VIDEO_CONTAINERS = ["mp4", "mkv", "webm"]
-AUDIO_FORMATS = ["mp3", "m4a", "wav", "flac"]
+VIDEO_CONTAINERS = ["Native (Default)", "mp4", "mkv", "webm", "mov", "avi", "flv"]
+AUDIO_FORMATS = ["mp3", "m4a", "wav", "flac", "aac", "opus", "ogg"]
+
+# Codec selections for advanced settings
+VIDEO_CODECS = ["Any (Default)", "h264", "vp9", "av1", "hevc"]
+AUDIO_CODECS = ["Any (Default)", "opus", "aac", "mp3", "vorbis"]
+
+# Quality choices for video only format mapping
+QUALITY_CHOICES_VIDEO_ONLY = {
+    "Best / Max Quality": "bestvideo/best",
+    "1440p (2K Video)": "bestvideo[height<=1440]/best[height<=1440]",
+    "1080p (Full HD)": "bestvideo[height<=1080]/best[height<=1080]",
+    "720p (HD Video)": "bestvideo[height<=720]/best[height<=720]",
+    "480p (SD Video)": "bestvideo[height<=480]/best[height<=480]",
+    "Worst / Save Data": "worstvideo/worst"
+}
+
+# Bandwidth throttling choices mapping to bytes per second
+SPEED_LIMIT_CHOICES = {
+    "Unlimited": None,
+    "50 KB/s": 50 * 1024,
+    "100 KB/s": 100 * 1024,
+    "500 KB/s": 500 * 1024,
+    "1 MB/s": 1024 * 1024,
+    "5 MB/s": 5 * 1024 * 1024,
+    "10 MB/s": 10 * 1024 * 1024
+}
 
 def get_default_download_dir():
     """Returns the user's Downloads directory, falling back to the current directory."""
@@ -35,3 +60,4 @@ def get_default_download_dir():
     if os.path.isdir(downloads):
         return downloads
     return os.getcwd()
+

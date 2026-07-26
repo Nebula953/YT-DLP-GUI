@@ -23,13 +23,19 @@ def run_gui_and_screenshot():
     time.sleep(5)
     
     # Take screenshot using 'import' utility from ImageMagick
-    screenshot_path = "/home/vini/.gemini/antigravity/brain/b7c5bc93-9288-403b-8b7e-1b5506924390/app_screenshot.png"
+    screenshot_path = "/home/vini/.gemini/antigravity/brain/62831a52-6624-458d-9d8c-36ec68613338/app_screenshot.png"
     print(f"Taking screenshot and saving to {screenshot_path}...")
     try:
-        subprocess.run(["import", "-window", "root", screenshot_path], env=env, check=True)
+        subprocess.run(["spectacle", "-b", "-n", "-o", screenshot_path], env=env, check=True)
         print("Screenshot captured successfully!")
     except Exception as e:
-        print(f"Failed to capture screenshot: {e}")
+        print(f"Failed to capture screenshot with spectacle: {e}")
+        print("Trying fallback using import command...")
+        try:
+            subprocess.run(["import", "-window", "root", screenshot_path], env=env, check=True)
+            print("Fallback screenshot captured successfully!")
+        except Exception as e2:
+            print(f"Fallback failed: {e2}")
         
     # Terminate the application
     print("Terminating GUI application...")
